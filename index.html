@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vardiya - M | Giriş</title>
+    
     <!-- Telefona Uygulama Olarak Eklenme (PWA) Özellikleri -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#121212">
     <link rel="manifest" href='data:application/manifest+json,{"name":"Vardiya - M","short_name":"Vardiya","start_url":"./index.html","display":"standalone","background_color":"#121212","theme_color":"#121212","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2693/2693567.png","sizes":"512x512","type":"image/png"}]}'>
+
     <style>
         /* KOYU TEMA RENKLERİ */
         :root {
@@ -213,7 +215,7 @@
     </div>
 
     <script>
-        // --- GEÇİCİ TEST VERİTABANI (İlerleyen aşamalarda silinecek) ---
+        // --- GEÇİCİ TEST VERİTABANI ---
         const testKullanicilar = [
             { kullaniciAdi: "personel", sifre: "1234", rol: "personel", adSoyad: "Ahmet Yılmaz" },
             { kullaniciAdi: "ik", sifre: "1234", rol: "ik", adSoyad: "Ayşe Demir" }
@@ -235,13 +237,11 @@
                 // Başarılı giriş - Rolü tarayıcı hafızasına kaydet
                 localStorage.setItem('aktifKullanici', JSON.stringify(bulunanKullanici));
                 
-                // Rolüne göre yönlendir (Sayfalar henüz yok, test için alert)
+                // Rolüne göre yönlendir
                 if (bulunanKullanici.rol === 'personel') {
-                    alert("Giriş Başarılı! Personel ekranına yönlendiriliyorsunuz...");
-                    // window.location.href = 'personel.html';
+                    window.location.href = 'personel.html';
                 } else if (bulunanKullanici.rol === 'ik') {
-                    alert("Giriş Başarılı! İK paneline yönlendiriliyorsunuz...");
-                    // window.location.href = 'ik.html';
+                    window.location.href = 'ik.html';
                 }
             } else {
                 errorBox.innerText = "Hatalı kullanıcı adı veya şifre!";
