@@ -29,6 +29,45 @@
             min-height: 100vh;
         }
 
+        /* BİLDİRİM (TOAST) SİSTEMİ */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 90%;
+            max-width: 400px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            border-left: 4px solid var(--primary);
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            animation: slideDown 0.3s ease-out forwards;
+            pointer-events: auto;
+        }
+
+        .toast.error { border-left-color: var(--danger); }
+        .toast.success { border-left-color: var(--success); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         /* ÜST BAR */
         .header {
             background-color: var(--card-bg);
@@ -254,6 +293,9 @@
 </head>
 <body>
 
+    <!-- BİLDİRİM KUTUSU -->
+    <div id="toast-container"></div>
+
     <div class="header">
         <h1>Vardiya - M | İK</h1>
         <div class="user-info">Hoş geldin, <span id="ikAdi">İK</span></div>
@@ -302,7 +344,7 @@
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <button class="yukle-btn" onclick="excelYukleSimule()">Excel'den Plan Yükle</button>
-                <button class="btn-back" style="background:var(--success); border:none;" onclick="alert('Excel dosyası indiriliyor...')">Excel Olarak İndir</button>
+                <button class="btn-back" style="background:var(--success); border:none;" onclick="gosterBildirim('Excel dosyası indiriliyor...', 'success')">Excel Olarak İndir</button>
             </div>
             <div class="puantaj-container">
                 <table class="excel-table" id="puantajTablosu">
@@ -320,10 +362,10 @@
             </div>
 
             <div class="tabs">
-                <button class="tab-btn active" onclick="sekmeAc('tabProje')">Proje Ekle</button>
-                <button class="tab-btn" onclick="sekmeAc('tabPersonel')">Personel Ekle</button>
-                <button class="tab-btn" onclick="sekmeAc('tabSifre')">Şifre Talepleri</button>
-                <button class="tab-btn" onclick="sekmeAc('tabVardiya')">Vardiyalar</button>
+                <button class="tab-btn active" onclick="sekmeAc('tabProje', event)">Proje Ekle</button>
+                <button class="tab-btn" onclick="sekmeAc('tabPersonel', event)">Personel Ekle</button>
+                <button class="tab-btn" onclick="sekmeAc('tabSifre', event)">Şifre Talepleri</button>
+                <button class="tab-btn" onclick="sekmeAc('tabVardiya', event)">Vardiyalar</button>
             </div>
 
             <!-- PROJE EKLE -->
@@ -416,10 +458,25 @@
     </div>
 
     <script>
+        // --- BİLDİRİM FONKSİYONU ---
+        function gosterBildirim(mesaj, tur = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${tur}`;
+            toast.innerText = mesaj;
+            
+            container.appendChild(toast);
+            
+            // 3 saniye sonra sil
+            setTimeout(() => {
+                toast.style.animation = 'slideDown 0.3s ease-in reverse forwards';
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 3000);
+        }
+
         // --- OTURUM KONTROLÜ ---
         const aktifKullanici = JSON.parse(localStorage.getItem('aktifKullanici'));
         if (!aktifKullanici || aktifKullanici.rol !== 'ik') {
-            alert("Lütfen İK yetkisiyle giriş yapın.");
             window.location.href = 'index.html';
         }
         document.getElementById('ikAdi').innerText = aktifKullanici.adSoyad;
@@ -445,7 +502,7 @@
             if(id === 'screenProjeler') projeListesiniCiz();
         }
 
-        function sekmeAc(id) {
+        function sekmeAc(id, event) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             
@@ -518,35 +575,36 @@
 
         // --- PUANTAJ İŞLEMLERİ ---
         function excelYukleSimule() {
-            const onay = confirm("ABC Projesi'nin Temmuz 2026 vardiya planı Excel'den okunuyor. Onaylıyor musunuz?");
-            if(!onay) return;
+            gosterBildirim("Excel planı okunuyor, tablo hazırlanıyor...", "info");
 
-            const basliklar = document.getElementById('puantajBasliklar');
-            basliklar.innerHTML = '<th>Adı Soyadı</th><th>Vardiya</th>';
-            for (let i = 1; i <= 31; i++) {
-                basliklar.innerHTML += `<th>${i}.07.2026</th>`;
-            }
+            setTimeout(() => {
+                const basliklar = document.getElementById('puantajBasliklar');
+                basliklar.innerHTML = '<th>Adı Soyadı</th><th>Vardiya</th>';
+                for (let i = 1; i <= 31; i++) {
+                    basliklar.innerHTML += `<th>${i}.07.2026</th>`;
+                }
 
-            const govde = document.getElementById('puantajGovde');
-            govde.innerHTML = '';
+                const govde = document.getElementById('puantajGovde');
+                govde.innerHTML = '';
 
-            const excelVerisi = [
-                { ad: "Ahmet Yılmaz", vardiya: "08/20", gunler: "X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X" },
-                { ad: "Mehmet Demir", vardiya: "08/20", gunler: "A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A" },
-                { ad: "Ali Veli", vardiya: "08/20", gunler: "S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S" },
-                { ad: "Ayşe Kaya", vardiya: "08/17", gunler: "G,G,G,G,X,G,G,G,G,G,G,G,X,G,G,G,G,G,G,G,G,X,G,G,G,G,G,G,X,G,G" }
-            ];
+                const excelVerisi = [
+                    { ad: "Ahmet Yılmaz", vardiya: "08/20", gunler: "X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X" },
+                    { ad: "Mehmet Demir", vardiya: "08/20", gunler: "A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A" },
+                    { ad: "Ali Veli", vardiya: "08/20", gunler: "S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S" },
+                    { ad: "Ayşe Kaya", vardiya: "08/17", gunler: "G,G,G,G,X,G,G,G,G,G,G,G,X,G,G,G,G,G,G,G,G,X,G,G,G,G,G,G,X,G,G" }
+                ];
 
-            excelVerisi.forEach(p => {
-                let tr = document.createElement('tr');
-                let html = `<td class="personel-name">${p.ad}</td><td>${p.vardiya}</td>`;
-                const gunDizisi = p.gunler.split(',');
-                gunDizisi.forEach(harf => {
-                    html += `<td class="cell-${harf}">${harf}</td>`;
+                excelVerisi.forEach(p => {
+                    let tr = document.createElement('tr');
+                    let html = `<td class="personel-name">${p.ad}</td><td>${p.vardiya}</td>`;
+                    const gunDizisi = p.gunler.split(',');
+                    gunDizisi.forEach(harf => {
+                        html += `<td class="cell-${harf}">${harf}</td>`;
+                    });
+                    tr.innerHTML = html;
+                    govde.appendChild(tr);
                 });
-                tr.innerHTML = html;
-                govde.appendChild(tr);
-            });
+            }, 800); // 0.8 saniye sonra tabloyu çiz (gerçekçi dursun diye)
         }
 
         // --- AYARLAR / VERİ EKLEME ---
@@ -554,9 +612,12 @@
             const ad = document.getElementById('yeniProjeAdi').value.trim();
             const lok = document.getElementById('yeniProjeLokasyon').value.trim();
             
-            if(!ad) { alert("Proje adı boş olamaz!"); return; }
+            if(!ad) { 
+                gosterBildirim("Proje adı boş olamaz!", "error"); 
+                return; 
+            }
             
-            alert("Proje başarıyla eklendi: " + ad + " (" + lok + ")");
+            gosterBildirim("Proje başarıyla eklendi: " + ad, "success");
             document.getElementById('yeniProjeAdi').value = '';
             document.getElementById('yeniProjeLokasyon').value = '';
         }
@@ -567,7 +628,10 @@
             const proje = document.getElementById('yeniPersonelProje').value;
             const vardiya = document.getElementById('yeniPersonelVardiya').value;
             
-            if(!ad || !kullanici) { alert("Ad ve kullanıcı adı zorunludur!"); return; }
+            if(!ad || !kullanici) { 
+                gosterBildirim("Ad ve kullanıcı adı zorunludur!", "error"); 
+                return; 
+            }
 
             const geciciSifre = Math.random().toString(36).slice(-6).toUpperCase();
             
@@ -576,6 +640,8 @@
 
             document.getElementById('yeniPersonelAd').value = '';
             document.getElementById('yeniPersonelKullanici').value = '';
+            
+            gosterBildirim("Personel başarıyla oluşturuldu.", "success");
         }
     </script>
 </body>
