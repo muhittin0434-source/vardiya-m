@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vardiya - M | İK Paneli</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --primary: #00adb5;
+            --primary-hover: #008c93;
+            --danger: #ff4646;
+            --success: #00c851;
+            --warning: #ffbb33;
+            --input-bg: #2c2c2c;
+            --border: #333;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ÜST BAR */
+        .header {
+            background-color: var(--card-bg);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .header h1 { font-size: 20px; color: var(--primary); }
+        .header .user-info { font-size: 14px; color: var(--text-muted); }
+        .header .user-info span { color: var(--text-main); font-weight: bold; }
+
+        /* İÇERİK */
+        .container {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* MENÜ BUTONLARI */
+        .menu-grid {
+            width: 100%;
+            max-width: 600px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px 15px;
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .menu-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .menu-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            font-size: 14px;
+        }
+
+        .menu-btn .sub-text {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-weight: normal;
+        }
+
+        /* GENEL EKRANLAR */
+        .screen { display: none; width: 100%; max-width: 800px; }
+        .screen.active { display: block; }
+
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .screen-header h2 { font-size: 18px; color: var(--primary); }
+
+        .btn-back {
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* FORM ELEMANLARI */
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background-color: var(--primary-hover); }
+
+        /* LİSTELER (Tablolar) */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid var(--border);
+            padding: 10px;
+            text-align: left;
+        }
+        .data-table th { background: var(--input-bg); color: var(--primary); }
+        .data-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+
+        /* AYARLAR ALT SEKMELERİ */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* PUANTAJ EXCEL TABLO STİLLERİ */
+        .puantaj-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            overflow-x: auto;
+            width: 100%;
+            max-width: 1000px;
+        }
+        .excel-table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 12px;
+            min-width: 900px;
+        }
+        .excel-table th, .excel-table td {
+            border: 1px solid var(--border);
+            padding: 8px;
+            text-align: center;
+        }
+        .excel-table th {
+            background-color: var(--input-bg);
+            font-weight: bold;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+        .excel-table td.personel-name {
+            text-align: left;
+            font-weight: bold;
+            background-color: var(--input-bg);
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+        .cell-S { background-color: #2c3e50; color: #ecf0f1; font-weight:bold; }
+        .cell-A { background-color: #1e1e1e; color: #ecf0f1; font-weight:bold; }
+        .cell-X { background-color: #c0392b; color: white; font-weight:bold; }
+        .cell-G { background-color: #27ae60; color: white; font-weight:bold; }
+        .cell-RTM { background-color: #8e44ad; color: white; font-weight:bold; }
+
+        .yukle-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .yukle-btn:hover { background-color: var(--primary-hover); }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Vardiya - M | İK</h1>
+        <div class="user-info">Hoş geldin, <span id="ikAdi">İK</span></div>
+    </div>
+
+    <div class="container">
+        <!-- ANA MENÜ -->
+        <div id="screenMenu" class="screen active">
+            <div class="menu-grid">
+                <button class="menu-btn" onclick="ekranAc('screenProjeler')" style="grid-column: span 2; padding: 40px;">
+                    PROJELER
+                    <span class="sub-text">Proje takibi ve personel durumları</span>
+                </button>
+                <button class="menu-btn" onclick="ekranAc('screenPuantaj')">PUANTAJ</button>
+                <button class="menu-btn" onclick="ekranAc('screenAyarlar')">AYARLAR</button>
+                <button class="menu-btn" onclick="ikBosEkranAc('PERSONEL')">PERSONEL <span class="sub-text">Yakında</span></button>
+                <button class="menu-btn" onclick="ikBosEkranAc('EKSTRA')">EKSTRA <span class="sub-text">Yakında</span></button>
+                <button class="menu-btn" onclick="ikBosEkranAc('DUYURU')" style="grid-column: span 2;">DUYURU <span class="sub-text">Yakında</span></button>
+            </div>
+        </div>
+
+        <!-- PROJELER EKRANI -->
+        <div id="screenProjeler" class="screen">
+            <div class="screen-header">
+                <h2>Projeler</h2>
+                <button class="btn-back" onclick="ekranAc('screenMenu')">Geri</button>
+            </div>
+            <div id="projeListesi"></div>
+        </div>
+
+        <!-- PROJE DETAY EKRANI -->
+        <div id="screenProjeDetay" class="screen">
+            <div class="screen-header">
+                <h2 id="detayProjeAdi">ABC Projesi</h2>
+                <button class="btn-back" onclick="ekranAc('screenProjeler')">Geri</button>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;" id="detayTarih"></p>
+            <div id="detayPersonelListesi"></div>
+        </div>
+
+        <!-- PUANTAJ EKRANI -->
+        <div id="screenPuantaj" class="screen" style="max-width:1000px;">
+            <div class="screen-header">
+                <h2>Puantaj İşlemleri</h2>
+                <button class="btn-back" onclick="ekranAc('screenMenu')">Geri</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <button class="yukle-btn" onclick="excelYukleSimule()">Excel'den Plan Yükle</button>
+                <button class="btn-back" style="background:var(--success); border:none;" onclick="alert('Excel dosyası indiriliyor...')">Excel Olarak İndir</button>
+            </div>
+            <div class="puantaj-container">
+                <table class="excel-table" id="puantajTablosu">
+                    <thead><tr id="puantajBasliklar"></tr></thead>
+                    <tbody id="puantajGovde"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- AYARLAR EKRANI -->
+        <div id="screenAyarlar" class="screen">
+            <div class="screen-header">
+                <h2>Ayarlar</h2>
+                <button class="btn-back" onclick="ekranAc('screenMenu')">Geri</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="sekmeAc('tabProje')">Proje Ekle</button>
+                <button class="tab-btn" onclick="sekmeAc('tabPersonel')">Personel Ekle</button>
+                <button class="tab-btn" onclick="sekmeAc('tabSifre')">Şifre Talepleri</button>
+                <button class="tab-btn" onclick="sekmeAc('tabVardiya')">Vardiyalar</button>
+            </div>
+
+            <!-- PROJE EKLE -->
+            <div id="tabProje" class="tab-content active">
+                <div class="form-group">
+                    <label>Proje Adı</label>
+                    <input type="text" id="yeniProjeAdi" placeholder="Örn: ABC Projesi">
+                </div>
+                <div class="form-group">
+                    <label>Lokasyon / Açıklama</label>
+                    <input type="text" id="yeniProjeLokasyon" placeholder="Örn: İstanbul Merkez">
+                </div>
+                <button class="btn-submit" onclick="projeEkle()">Projeyi Kaydet</button>
+                <div id="projeListesiAyar" style="margin-top:20px;"></div>
+            </div>
+
+            <!-- PERSONEL EKLE -->
+            <div id="tabPersonel" class="tab-content">
+                <div class="form-group">
+                    <label>Adı Soyadı (Excel ile birebir aynı olmalı)</label>
+                    <input type="text" id="yeniPersonelAd" placeholder="Örn: Ahmet Yılmaz">
+                </div>
+                <div class="form-group">
+                    <label>Kullanıcı Adı (Giriş için)</label>
+                    <input type="text" id="yeniPersonelKullanici" placeholder="Örn: ahmet.yilmaz">
+                </div>
+                <div class="form-group">
+                    <label>Projesi</label>
+                    <select id="yeniPersonelProje">
+                        <option value="ABC Projesi">ABC Projesi</option>
+                        <option value="XYZ Projesi">XYZ Projesi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Vardiya Tipi</label>
+                    <select id="yeniPersonelVardiya">
+                        <option value="08:00 - 20:00">Sabah (08:00 - 20:00)</option>
+                        <option value="20:00 - 08:00">Akşam (20:00 - 08:00)</option>
+                        <option value="08:00 - 17:00">Gündüz (08:00 - 17:00)</option>
+                    </select>
+                </div>
+                <button class="btn-submit" onclick="personelEkle()">Personeli Kaydet</button>
+                
+                <div id="geciciSifreKutusu" style="display:none; margin-top:20px; background:rgba(0,173,181,0.1); padding:15px; border:1px solid var(--primary); border-radius:8px;">
+                    <p style="color:var(--primary); font-weight:bold; margin-bottom:10px;">Personel Başarıyla Eklendi!</p>
+                    <p style="font-size:13px;">Geçici Şifre: <span id="geciciSifreText" style="font-weight:bold; font-size:16px; color:var(--warning);"></span></p>
+                    <p style="font-size:11px; color:var(--text-muted); margin-top:5px;">Lütfen bu şifreyi personele iletin. Personel ilk girişte şifresini değiştirecektir.</p>
+                </div>
+            </div>
+
+            <!-- ŞİFRE TALEPLERİ -->
+            <div id="tabSifre" class="tab-content">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Personelin "Şifremi Unuttum" butonuyla gönderdiği talepler burada listelenir.</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Kullanıcı Adı</th>
+                            <th>Tarih</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sifreTalepleriListesi">
+                        <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Henüz talep yok.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- VARDIYA TİPLERİ -->
+            <div id="tabVardiya" class="tab-content">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Sistemde tanımlı standart vardiyalar.</p>
+                <table class="data-table">
+                    <thead><tr><th>Vardiya Adı</th><th>Saat Aralığı</th><th>Kısaltma</th></tr></thead>
+                    <tbody>
+                        <tr><td>Sabah</td><td>08:00 - 20:00</td><td>S</td></tr>
+                        <tr><td>Akşam</td><td>20:00 - 08:00</td><td>A</td></tr>
+                        <tr><td>Gündüz (Sabit)</td><td>08:00 - 17:00</td><td>G</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- İK BOŞ SAYFA MODALI -->
+    <div id="ikModalBosEkran" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:1000; padding:20px;">
+        <div style="background:var(--card-bg); padding:40px 20px; border-radius:12px; text-align:center; width:100%; max-width:400px; border:1px solid var(--border);">
+            <h2 id="ikBosEkranBaslik" style="color:var(--primary); font-size:24px; margin-bottom:15px;">PERSONEL</h2>
+            <p style="color:var(--text-muted); font-size:15px;">Bu özellik bir sonraki güncellemede eklenecektir.</p>
+            <button onclick="document.getElementById('ikModalBosEkran').style.display='none'" style="margin-top:30px; padding:10px 30px; background:var(--primary); color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Geri</button>
+        </div>
+    </div>
+
+    <script>
+        // --- OTURUM KONTROLÜ ---
+        const aktifKullanici = JSON.parse(localStorage.getItem('aktifKullanici'));
+        if (!aktifKullanici || aktifKullanici.rol !== 'ik') {
+            alert("Lütfen İK yetkisiyle giriş yapın.");
+            window.location.href = 'index.html';
+        }
+        document.getElementById('ikAdi').innerText = aktifKullanici.adSoyad;
+
+        // --- GEÇİCİ VERİLER ---
+        const testProjeler = [
+            { id: 1, ad: "ABC Projesi", personelSayisi: 4, mesajVarMi: true },
+            { id: 2, ad: "XYZ Projesi", personelSayisi: 2, mesajVarMi: false }
+        ];
+
+        const testPersonelDurumlari = [
+            { ad: "Ahmet Yılmaz", vardiya: "08:00 - 20:00", durum: "TESLİM ALDI", saat: "07:50", uyari: null },
+            { ad: "Mehmet Demir", vardiya: "08:00 - 20:00", durum: "TESLİM ETTİ", saat: "08:00", uyari: null },
+            { ad: "Ali Veli", vardiya: "08:00 - 20:00", durum: "İZİNLİ", saat: "-", uyari: null },
+            { ad: "Ayşe Kaya", vardiya: "08:00 - 17:00", durum: "TESLİM ALDI", saat: "08:00", uyari: null }
+        ];
+
+        // --- EKRAN GEÇİŞLERİ ---
+        function ekranAc(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            if(id === 'screenProjeler') projeListesiniCiz();
+        }
+
+        function sekmeAc(id) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(id).classList.add('active');
+        }
+
+        // --- İK BOŞ EKRANLAR İÇİN ---
+        function ikBosEkranAc(baslik) {
+            document.getElementById('ikBosEkranBaslik').innerText = baslik;
+            document.getElementById('ikModalBosEkran').style.display = 'flex';
+        }
+
+        // --- PROJE İŞLEMLERİ ---
+        function projeListesiniCiz() {
+            const liste = document.getElementById('projeListesi');
+            liste.innerHTML = '';
+            testProjeler.forEach(p => {
+                let div = document.createElement('div');
+                div.className = 'proje-item';
+                div.style.cssText = "background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;";
+                div.onclick = () => projeDetayAc(p);
+                div.innerHTML = `
+                    <div class="proje-info" style="text-align:left;">
+                        <h3 style="font-size:16px; margin-bottom:4px;">${p.ad}</h3>
+                        <p style="font-size:12px; color:var(--text-muted);">${p.personelSayisi} Personel</p>
+                    </div>
+                    ${p.mesajVarMi ? '<div style="background:var(--danger); color:white; width:24px; height:24px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:12px; font-weight:bold;">!</div>' : ''}
+                `;
+                liste.appendChild(div);
+            });
+        }
+
+        function projeDetayAc(proje) {
+            ekranAc('screenProjeDetay');
+            document.getElementById('detayProjeAdi').innerText = proje.ad;
+            const bugun = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+            document.getElementById('detayTarih').innerText = bugun;
+
+            const list = document.getElementById('detayPersonelListesi');
+            list.innerHTML = '';
+
+            if (proje.id === 1) {
+                testPersonelDurumlari.forEach(p => {
+                    let durumClass = 'bekliyor';
+                    if (p.durum === 'TESLİM ALDI') durumClass = 'teslim-aldi';
+                    if (p.durum === 'TESLİM ETTİ') durumClass = 'teslim-etti';
+                    if (p.durum === 'İZİNLİ') durumClass = 'izinli';
+
+                    let div = document.createElement('div');
+                    div.className = 'personel-card';
+                    div.style.cssText = "background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;";
+                    div.innerHTML = `
+                        <div style="text-align:left;">
+                            <h4 style="font-size:15px;">${p.ad}</h4>
+                            <p style="font-size:12px; color:var(--text-muted); margin-top:3px;">${p.vardiya}</p>
+                            ${p.uyari ? `<span style="color:var(--danger); font-size:11px; display:block; margin-top:5px;">⚠ ${p.uyari}</span>` : ''}
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="durum-badge ${durumClass}" style="padding:6px 10px; border-radius:6px; font-size:11px; font-weight:bold; background:${p.durum === 'TESLİM ALDI' ? 'rgba(0,200,81,0.2)' : p.durum === 'TESLİM ETTİ' ? 'rgba(255,70,70,0.2)' : 'rgba(255,187,51,0.2)'}; color:${p.durum === 'TESLİM ALDI' ? 'var(--success)' : p.durum === 'TESLİM ETTİ' ? 'var(--danger)' : 'var(--warning)'};">${p.durum}</div>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top:5px;">Saat: ${p.saat}</p>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } else {
+                list.innerHTML = '<p style="color:var(--text-muted); font-size:14px;">Bu proje için henüz kayıt yok.</p>';
+            }
+        }
+
+        // --- PUANTAJ İŞLEMLERİ ---
+        function excelYukleSimule() {
+            const onay = confirm("ABC Projesi'nin Temmuz 2026 vardiya planı Excel'den okunuyor. Onaylıyor musunuz?");
+            if(!onay) return;
+
+            const basliklar = document.getElementById('puantajBasliklar');
+            basliklar.innerHTML = '<th>Adı Soyadı</th><th>Vardiya</th>';
+            for (let i = 1; i <= 31; i++) {
+                basliklar.innerHTML += `<th>${i}.07.2026</th>`;
+            }
+
+            const govde = document.getElementById('puantajGovde');
+            govde.innerHTML = '';
+
+            const excelVerisi = [
+                { ad: "Ahmet Yılmaz", vardiya: "08/20", gunler: "X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X" },
+                { ad: "Mehmet Demir", vardiya: "08/20", gunler: "A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A" },
+                { ad: "Ali Veli", vardiya: "08/20", gunler: "S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S,A,A,X,X,S,S" },
+                { ad: "Ayşe Kaya", vardiya: "08/17", gunler: "G,G,G,G,X,G,G,G,G,G,G,G,X,G,G,G,G,G,G,G,G,X,G,G,G,G,G,G,X,G,G" }
+            ];
+
+            excelVerisi.forEach(p => {
+                let tr = document.createElement('tr');
+                let html = `<td class="personel-name">${p.ad}</td><td>${p.vardiya}</td>`;
+                const gunDizisi = p.gunler.split(',');
+                gunDizisi.forEach(harf => {
+                    html += `<td class="cell-${harf}">${harf}</td>`;
+                });
+                tr.innerHTML = html;
+                govde.appendChild(tr);
+            });
+        }
+
+        // --- AYARLAR / VERİ EKLEME ---
+        function projeEkle() {
+            const ad = document.getElementById('yeniProjeAdi').value.trim();
+            const lok = document.getElementById('yeniProjeLokasyon').value.trim();
+            
+            if(!ad) { alert("Proje adı boş olamaz!"); return; }
+            
+            alert("Proje başarıyla eklendi: " + ad + " (" + lok + ")");
+            document.getElementById('yeniProjeAdi').value = '';
+            document.getElementById('yeniProjeLokasyon').value = '';
+        }
+
+        function personelEkle() {
+            const ad = document.getElementById('yeniPersonelAd').value.trim();
+            const kullanici = document.getElementById('yeniPersonelKullanici').value.trim();
+            const proje = document.getElementById('yeniPersonelProje').value;
+            const vardiya = document.getElementById('yeniPersonelVardiya').value;
+            
+            if(!ad || !kullanici) { alert("Ad ve kullanıcı adı zorunludur!"); return; }
+
+            const geciciSifre = Math.random().toString(36).slice(-6).toUpperCase();
+            
+            document.getElementById('geciciSifreText').innerText = geciciSifre;
+            document.getElementById('geciciSifreKutusu').style.display = 'block';
+
+            document.getElementById('yeniPersonelAd').value = '';
+            document.getElementById('yeniPersonelKullanici').value = '';
+        }
+    </script>
+</body>
+</html>

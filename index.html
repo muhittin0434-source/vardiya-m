@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vardiya - M | Giriş</title>
+    <!-- Telefona Uygulama Olarak Eklenme (PWA) Özellikleri -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#121212">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Vardiya - M","short_name":"Vardiya","start_url":"./index.html","display":"standalone","background_color":"#121212","theme_color":"#121212","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2693/2693567.png","sizes":"512x512","type":"image/png"}]}'>
+    <style>
+        /* KOYU TEMA RENKLERİ */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --primary: #00adb5;
+            --primary-hover: #008c93;
+            --danger: #ff4646;
+            --input-bg: #2c2c2c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo-area {
+            margin-bottom: 30px;
+        }
+
+        .logo-area h1 {
+            font-size: 28px;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        .logo-area p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .forgot-password {
+            display: block;
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 100%;
+        }
+
+        .forgot-password:hover {
+            color: var(--primary);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: none;
+            background: rgba(255, 70, 70, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        /* Modal (Şifre Sıfırlama) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .modal-content p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .btn-close {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .btn-close:hover { background: #444; }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="logo-area">
+            <h1>Vardiya - M</h1>
+            <p>Personel ve İK Yönetim Sistemi</p>
+        </div>
+
+        <div id="errorBox" class="error-msg"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Kullanıcı Adı</label>
+                <input type="text" id="username" placeholder="Kullanıcı adınızı girin" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="password">Şifre</label>
+                <input type="password" id="password" placeholder="Şifrenizi girin" required>
+            </div>
+            <button type="submit" class="btn-primary">Giriş Yap</button>
+        </form>
+
+        <button class="forgot-password" id="btnForgot">Şifremi Unuttum / Sıfırlama Talebi</button>
+    </div>
+
+    <!-- Şifre Sıfırlama Modalı -->
+    <div class="modal-overlay" id="forgotModal">
+        <div class="modal-content">
+            <h2>Şifre Sıfırlama</h2>
+            <p>Şifrenizi unuttuysanız veya hesabınızda bir sorun varsa, İnsan Kaynakları biriminden geçici şifre talep edebilirsiniz. Talebiniz İK paneline düşecektir.</p>
+            <button class="btn-primary" onclick="talepGonder()">Talep Gönder</button>
+            <button class="btn-close" onclick="closeModal()">İptal</button>
+        </div>
+    </div>
+
+    <script>
+        // --- GEÇİCİ TEST VERİTABANI (İlerleyen aşamalarda silinecek) ---
+        const testKullanicilar = [
+            { kullaniciAdi: "personel", sifre: "1234", rol: "personel", adSoyad: "Ahmet Yılmaz" },
+            { kullaniciAdi: "ik", sifre: "1234", rol: "ik", adSoyad: "Ayşe Demir" }
+        ];
+
+        // Giriş İşlemi
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const user = document.getElementById('username').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value;
+            const errorBox = document.getElementById('errorBox');
+
+            // Test veritabanında ara
+            const bulunanKullanici = testKullanicilar.find(u => u.kullaniciAdi === user && u.sifre === pass);
+
+            if (bulunanKullanici) {
+                errorBox.style.display = 'none';
+                // Başarılı giriş - Rolü tarayıcı hafızasına kaydet
+                localStorage.setItem('aktifKullanici', JSON.stringify(bulunanKullanici));
+                
+                // Rolüne göre yönlendir (Sayfalar henüz yok, test için alert)
+                if (bulunanKullanici.rol === 'personel') {
+                    alert("Giriş Başarılı! Personel ekranına yönlendiriliyorsunuz...");
+                    // window.location.href = 'personel.html';
+                } else if (bulunanKullanici.rol === 'ik') {
+                    alert("Giriş Başarılı! İK paneline yönlendiriliyorsunuz...");
+                    // window.location.href = 'ik.html';
+                }
+            } else {
+                errorBox.innerText = "Hatalı kullanıcı adı veya şifre!";
+                errorBox.style.display = 'block';
+            }
+        });
+
+        // Şifre Sıfırlama Modal İşlemleri
+        const modal = document.getElementById('forgotModal');
+        
+        document.getElementById('btnForgot').addEventListener('click', function() {
+            modal.style.display = 'flex';
+        });
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        function talepGonder() {
+            alert("Talebiniz İK birimine iletildi. En kısa sürede size dönüş yapılacaktır.");
+            closeModal();
+        }
+    </script>
+</body>
+</html>
